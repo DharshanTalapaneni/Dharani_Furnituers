@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title}">Category Form</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .sidebar {
+            min-height: 100vh;
+            background: #2c3e50;
+        }
+        .sidebar .nav-link {
+            color: #ecf0f1;
+            padding: 15px 20px;
+        }
+        .sidebar .nav-link:hover, .sidebar .nav-link.active {
+            background: #34495e;
+            color: white;
+        }
+        .icon-preview {
+            font-size: 4rem;
+            padding: 30px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            text-align: center;
+            min-height: 150px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .icon-picker-container {
+            max-height: 500px;
+            overflow-y: auto;
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+        }
+        .icon-category {
+            margin-bottom: 20px;
+        }
+        .icon-category-title {
+            font-size: 0.9rem;
+            font-weight: bold;
+            color: #495057;
+            margin-bottom: 10px;
+            padding: 8px;
+            background: #e9ecef;
+            border-radius: 5px;
+        }
+        .icon-picker {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(70px, 1fr));
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+        .icon-option {
+            padding: 12px;
+            text-align: center;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: white;
+            position: relative;
+        }
+        .icon-option:hover {
+            border-color: #0d6efd;
+            background: #e7f1ff;
+            transform: scale(1.05);
+        }
+        .icon-option.selected {
+            border-color: #0d6efd;
+            background: #0d6efd;
+            color: white;
+        }
+        .icon-option i {
+            font-size: 1.8rem;
+            display: block;
+            margin-bottom: 5px;
+        }
+        .icon-option span {
+            font-size: 0.65rem;
+            display: block;
+            line-height: 1.2;
+        }
+        .search-icon {
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+<div class="container-fluid">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-2 px-0 sidebar">
+            <div class="p-3 text-white d-flex align-items-center">
+                <img th:src="@{/images/logo.jpg}" alt="Logo" style="height: 40px; width: 40px; border-radius: 50%; margin-right: 10px;">
+                <h5 class="mb-0">Admin Panel</h5>
+            </div>
+            <nav class="nav flex-column">
+                <a class="nav-link" th:href="@{/admin}">
+                    <i class="fas fa-tachometer-alt me-2"></i> Dashboard
+                </a>
+                <a class="nav-link" th:href="@{/admin/products}">
+                    <i class="fas fa-box me-2"></i> Products
+                </a>
+                <a class="nav-link active" th:href="@{/admin/categories}">
+                    <i class="fas fa-tags me-2"></i> Categories
+                </a>
+                <a class="nav-link" th:href="@{/admin/products/add}">
+                    <i class="fas fa-plus-circle me-2"></i> Add Product
+                </a>
+                <a class="nav-link" th:href="@{/}">
+                    <i class="fas fa-home me-2"></i> View Website
+                </a>
+            </nav>
+        </div>
+
+        <!-- Main Content -->
+        <div class="col-md-10 p-4">
+            <h2 class="mb-4" th:text="${category.id != null ? 'Edit Category' : 'Add New Category'}">Add Category</h2>
+
+            <!-- Error Messages -->
+            <div th:if="${error}" class="alert alert-danger alert-dismissible fade show">
+                <i class="fas fa-exclamation-circle me-2"></i>
+                <span th:text="${error}"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+
+            <form th:action="${category.id != null ? '/admin/categories/edit/' + category.id : '/admin/categories/add'}"
+                  method="post"
+                  class="needs-validation"
+                  novalidate>
+
+                <div class="row">
+                    <div class="col-md-8">
+                        <div class="card mb-4">
+                            <div class="card-header bg-primary text-white">
+                                <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>Category Information</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="mb-3">
+                                    <label for="name" class="form-label">Category Name (URL-friendly) *</label>
+                                    <input type="text" class="form-control" id="name" name="name"
+                                           th:value="${category.name}"
+                                           placeholder="e.g., living-room, bedroom, dining"
+                                           pattern="[a-z-]+"
+                                           required>
+                                    <small class="text-muted">Use lowercase letters and hyphens only. This will be used in URLs.</small>
+                                    <div class="invalid-feedback">Please enter a valid category name (lowercase, no spaces).</div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="displayName" class="form-label">Display Name *</label>
+                                    <input type="text" class="form-control" id="displayName" name="displayName"
+                                           th:value="${category.displayName}"
+                                           placeholder="e.g., Living Room Furniture"
+                                           required>
+                                    <small class="text-muted">This is how the category will be displayed to users.</small>
+                                    <div class="invalid-feedback">Please enter a display name.</div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="description" class="form-label">Description</label>
+                                    <textarea class="form-control" id="description" name="description"
+                                              rows="3" th:text="${category.description}"
+                                              placeholder="Brief description of this category"></textarea>
+                                </div>
+
+                                <!-- Icon Selection -->
+                                <div class="mb-3">
+                                    <label class="form-label">Choose Icon *</label>
+
+                                    <!-- Search Box -->
+                                    <div class="search-icon">
+                                        <input type="text" class="form-control" id="iconSearch"
+                                               placeholder="🔍 Search icons by name (e.g., sofa, bed, table)...">
+                                    </div>
+
+                                    <!-- Icon Picker with Categories -->
+                                    <div class="icon-picker-container">
+                                        <!-- Living Room -->
+                                        <div class="icon-category" data-category="living">
+                                            <div class="icon-category-title">🛋️ Living Room Furniture</div>
+                                            <div class="icon-picker">
+                                                <div class="icon-option" data-icon="fas fa-couch" data-name="sofa couch">
+                                                    <i class="fas fa-couch"></i>
+                                                    <span>Sofa</span>
+                                                </div>
+                                                <div class="icon-option" data-icon="fas fa-chair" data-name="chair seat">
+                                                    <i class="fas fa-chair"></i>
+                                                    <span>Chair</span>
+                                                </div>
+                                                <div class="icon-option" data-icon="fas fa-loveseat" data-name="loveseat">
+                                                    <i class="fas fa-loveseat"></i>
+                                                    <span>Loveseat</span>
+                                                </div>
+                                                <div class="icon-option" data-icon="fas fa-coffee" data-name="coffee table">
+                                                    <i class="fas fa-coffee"></i>
+                                                    <span>Coffee Table</span>
+                                                </div>
+                                                <div class="icon-option" data-icon="fas fa-table" data-name="table">
+                                                    <i class="fas fa-table"></i>
+                                                    <span>Table</span>
+                                                </div>
+                                                <div class="icon-option" data-icon="fas fa-tv" data-name="tv television">
+                                                    <i class="fas fa-tv"></i>
+                                                    <span>TV Unit</span>
+                                                </div>
+                                                <div class="icon-option" data-icon="fas fa-book" data-name="book shelf">
+                                                    <i class="fas fa-book"></i>
+                                                    <span>Bookshelf</span>
+                                                </div>
+                                                <div class="icon-option" data-icon="fas fa-cubes" data-name="cabinet display">
+                                                    <i class="fas fa-cubes"></i>
+                                                    <span>Display Cabinet</span>
+                                                </div>
+                                                <div class="icon-option" data-icon="fas fa-shoe-prints" data-name="shoe rack">
+                                                    <i class="fas fa-shoe-prints"></i>
+                                                    <span>Shoe Rack</span>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Bedroom -->
+                                        <div class="icon-category" data-category="bedroom">
+                                            <div class="icon-category-title">🛏️ Bedroom Furniture</div>
+                                            <div class="icon-picker">
+                                                <div class="icon-option" data-icon="fas fa-bed" data-name="bed">
+                                                    <i class="fas fa-bed"></i>
+                                                    <span>Bed</span>
+                                                </div>
+                                                <div class="icon-option" data-icon="fas fa-bed-pulse" data-name="bed storage">
+                                                    <i class="fas fa-bed-pulse"></i>
+                                                    <span>Storage Bed</span>
+                                                </div>
+                                                <div class="icon-option" data-icon="fas fa-bunk-bed" data-name="bunk bed">
+                                                    <i class="fas fa-bunk-bed"></i>
+                                                    <span>Bunk Bed</span>
+                                                </div>
+                                                <div class="icon-option" data-icon="fas fa-door-closed" data-name="wardrobe">
+                                                    <i class="fas fa-door-closed"></i>
+                                                    <span>Wardrobe</span>
+                                                </div>
+                                                <div class="icon-option" data-icon="fas fa-door-open" data-name="sliding door">
+                                                    <i class="fas fa-door-open"></i>
+                                                    <span>Sliding Wardrobe</span>
+                                                </div>
+                                                <div class="icon-option" data-icon="fas fa-mirror" data-name="mirror dressing">
+                                                    <i class="fas fa-mirror"></i>
+                                                    <span>Dressing Table</span>
+                                                </div>
+                                                <div class="icon-option" data-icon="fas fa-box-archive" data-name="drawer chest">
+                                                    <i class="fas fa-box-archive"></i>
+                                                    <span>Chest of Drawers</span>
+                                                </div>
+                                                <div class="icon-option" data-icon="fas fa-laptop-house" data-name="study table desk">
+                                                    <i class="fas fa-laptop-house"></i>
+                                                    <span>Study Table</span>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Dining -->
+                                        <div class="icon-category" data-category="dining">
+                                            <div class="icon-category-title">🍽️ Dining Room Furniture</div>
+                                            <div class="icon-picker">
+                                                <div class="icon-option" data-icon="fas fa-utensils" data-name="dining table">
+                                                    <i class="fas fa-utensils"></i>
+                                                    <span>Dining Table</span>
+                                                </div>
+                                                <div class="icon-option" data-icon="fas fa-chair-office" data-name="dining chair">
+                                                    <i class="fas fa-chair-office"></i>
+                                                    <span>Dining Chair</span>
+                                                </div>
+                                                <div class="icon-option" data-icon="fas fa-bars" data-name="bench">
+                                                    <i class="fas fa-bars"></i>
+                                                    <span>Bench</span>
+                                                </div>
+                                                <div class="icon-option" data-icon="fas fa-plate-wheat" data-name="crockery unit">
+                                                    <i class="fas fa-plate-wheat"></i>
+                                                    <span>Crockery Unit</span>
+                                                </div>
+                                                <div class="icon-option" data-icon="fas fa-wine-glass" data-name="bar cabinet">
+                                                    <i class="fas fa-wine-glass"></i>
+                                                    <span>Bar Cabinet</span>
+                                                </div>
+                                                <div class="icon-option" data-icon="fas fa-beer-mug-empty" data-name="bar stool">
+                                                    <i class="fas fa-beer-mug-empty"></i>
+                                                    <span>Bar Stool</span>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Office -->
+                                        <div class="icon-category" data-category="office">
+                                            <div class="icon-category-title">🪑 Office & Study Furniture</div>
+                                            <div class="icon-picker">
+                                                <div class="icon-option" data-icon="fas fa-laptop" data-name="office desk">
+                                                    <i class="fas fa-laptop"></i>
+                                                    <span>Office Desk</span>
+                                                </div>
+                                                <div class="icon-option" data-icon="fas fa-user-tie" data-name="office chair executive">
+                                                    <i class="fas fa-user-tie"></i>
+                                                    <span>Executive Chair</span>
+                                                </div>
+                                                <div class="icon-option" data-icon="fas fa-computer" data-name="computer table">
+                                                    <i class="fas fa-computer"></i>
+                                                    <span>Computer Table</span>
+                                                </div>
+                                                <div class="icon-option" data-icon="fas fa-pen" data-name="writing desk">
+                                                    <i class="fas fa-pen"></i>
+                                                    <span>Writing Desk</span>
+                                                </div>
+                                                <div class="icon-option" data-icon="fas fa-file-lines" data-name="file cabinet">
+                                                    <i class="fas fa-file-lines"></i>
+                                                    <span>File Cabinet</span>
+                                                </div>
+                                                <div class="icon-option" data-icon="fas fa-people-arrows" data-name="conference table">
+                                                    <i class="fas fa-people-arrows"></i>
+                                                    <span>Conference Table</span>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Kids -->
+                                        <div class="icon-category" data-category="kids">
+                                            <div class="icon-category-title">🧒 Kids Furniture</div>
+                                            <div class="icon-picker">
+                                                <div class="icon-option" data-icon="fas fa-child" data-name="kids bed">
+                                                    <i class="fas fa-child"></i>
+                                                    <span>Kids Bed</span>
+                                                </div>
+                                                <div class="icon-option" data-icon="fas fa-baby-carriage" data-name="kids">
+                                                    <i class="fas fa-baby-carriage"></i>
+                                                    <span>Kids Furniture</span>
+                                                </div>
+                                                <div class="icon-option" data-icon="fas fa-puzzle-piece" data-name="toy storage">
+                                                    <i class="fas fa-puzzle-piece"></i>
+                                                    <span>Toy Storage</span>
+                                                </div>
+                                                <div class="icon-option" data-icon="fas fa-book-open" data-name="kids bookshelf">
+                                                    <i class="fas fa-book-open"></i>
+                                                    <span>Kids Bookshelf</span>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Storage -->
+                                        <div class="icon-category" data-category="storage">
+                                            <div class="icon-category-title">🪵 Storage Furniture</div>
+                                            <div class="icon-picker">
+                                                <div class="icon-option" data-icon="fas fa-box" data-name="storage cabinet">
+                                                    <i class="fas fa-box"></i>
+                                                    <span>Storage Cabinet</span>
+                                                </div>
+                                                <div class="icon-option" data-icon="fas fa-archive" data-name="archive almirah">
+                                                    <i class="fas fa-archive"></i>
+                                                    <span>Almirah</span>
+                                                </div>
+                                                <div class="icon-option" data-icon="fas fa-layer-group" data-name="shelf">
+                                                    <i class="fas fa-layer-group"></i>
+                                                    <span>Wall Shelf</span>
+                                                </div>
+                                                <div class="icon-option" data-icon="fas fa-boxes-stacked" data-name="drawer unit">
+                                                    <i class="fas fa-boxes-stacked"></i>
+                                                    <span>Drawer Unit</span>
+                                                </div>
+                                                <div class="icon-option" data-icon="fas fa-suitcase" data-name="utility cabinet">
+                                                    <i class="fas fa-suitcase"></i>
+                                                    <span>Utility Cabinet</span>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Outdoor -->
+                                        <div class="icon-category" data-category="outdoor">
+                                            <div class="icon-category-title">🌿 Outdoor Furniture</div>
+                                            <div class="icon-picker">
+                                                <div class="icon-option" data-icon="fas fa-tree" data-name="outdoor garden">
+                                                    <i class="fas fa-tree"></i>
+                                                    <span>Outdoor</span>
+                                                </div>
+                                                <div class="icon-option" data-icon="fas fa-umbrella-beach" data-name="patio">
+                                                    <i class="fas fa-umbrella-beach"></i>
+                                                    <span>Patio Set</span>
+                                                </div>
+                                                <div class="icon-option" data-icon="fas fa-mountain-sun" data-name="garden bench">
+                                                    <i class="fas fa-mountain-sun"></i>
+                                                    <span>Garden Bench</span>
+                                                </div>
+                                                <div class="icon-option" data-icon="fas fa-person-biking" data-name="swing chair">
+                                                    <i class="fas fa-person-biking"></i>
+                                                    <span>Swing</span>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Custom & Special -->
+                                        <div class="icon-category" data-category="custom">
+                                            <div class="icon-category-title">🛠️ Custom & Special Furniture</div>
+                                            <div class="icon-picker">
+                                                <div class="icon-option" data-icon="fas fa-wrench" data-name="custom">
+                                                    <i class="fas fa-wrench"></i>
+                                                    <span>Custom</span>
+                                                </div>
+                                                <div class="icon-option" data-icon="fas fa-cube" data-name="modular">
+                                                    <i class="fas fa-cube"></i>
+                                                    <span>Modular</span>
+                                                </div>
+                                                <div class="icon-option" data-icon="fas fa-kitchen-set" data-name="kitchen">
+                                                    <i class="fas fa-kitchen-set"></i>
+                                                    <span>Kitchen Units</span>
+                                                </div>
+                                                <div class="icon-option" data-icon="fas fa-hammer" data-name="made to order">
+                                                    <i class="fas fa-hammer"></i>
+                                                    <span>Made to Order</span>
+                                                </div>
+                                                <div class="icon-option" data-icon="fas fa-ruler-combined" data-name="wall mounted">
+                                                    <i class="fas fa-ruler-combined"></i>
+                                                    <span>Wall Mounted</span>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Home Decor -->
+                                        <div class="icon-category" data-category="decor">
+                                            <div class="icon-category-title">🪞 Home Decor & Accessories</div>
+                                            <div class="icon-picker">
+                                                <div class="icon-option" data-icon="fas fa-lightbulb" data-name="lamp lighting">
+                                                    <i class="fas fa-lightbulb"></i>
+                                                    <span>Lighting</span>
+                                                </div>
+                                                <div class="icon-option" data-icon="fas fa-clock" data-name="wall clock">
+                                                    <i class="fas fa-clock"></i>
+                                                    <span>Wall Clock</span>
+                                                </div>
+                                                <div class="icon-option" data-icon="fas fa-palette" data-name="decor art">
+                                                    <i class="fas fa-palette"></i>
+                                                    <span>Decor</span>
+                                                </div>
+                                                <div class="icon-option" data-icon="fas fa-columns" data-name="room divider">
+                                                    <i class="fas fa-columns"></i>
+                                                    <span>Room Divider</span>
+                                                </div>
+                                                <div class="icon-option" data-icon="fas fa-paint-roller" data-name="wall panels">
+                                                    <i class="fas fa-paint-roller"></i>
+                                                    <span>Wall Panels</span>
+                                                </div>
+                                                <div class="icon-option" data-icon="fas fa-seedling" data-name="plants planter">
+                                                    <i class="fas fa-seedling"></i>
+                                                    <span>Planters</span>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- General Icons -->
+                                        <div class="icon-category" data-category="general">
+                                            <div class="icon-category-title">📦 General Icons</div>
+                                            <div class="icon-picker">
+                                                <div class="icon-option" data-icon="fas fa-home" data-name="home">
+                                                    <i class="fas fa-home"></i>
+                                                    <span>Home</span>
+                                                </div>
+                                                <div class="icon-option" data-icon="fas fa-th-large" data-name="all products grid">
+                                                    <i class="fas fa-th-large"></i>
+                                                    <span>All Products</span>
+                                                </div>
+                                                <div class="icon-option" data-icon="fas fa-shopping-bag" data-name="shopping">
+                                                    <i class="fas fa-shopping-bag"></i>
+                                                    <span>Shopping</span>
+                                                </div>
+                                                <div class="icon-option" data-icon="fas fa-star" data-name="featured premium">
+                                                    <i class="fas fa-star"></i>
+                                                    <span>Featured</span>
+                                                </div>
+                                                <div class="icon-option" data-icon="fas fa-fire" data-name="hot trending">
+                                                    <i class="fas fa-fire"></i>
+                                                    <span>Hot/Trending</span>
+                                                </div>
+                                                <div class="icon-option" data-icon="fas fa-tag" data-name="sale offer">
+                                                    <i class="fas fa-tag"></i>
+                                                    <span>Sale</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Manual Icon Input -->
+                                    <div class="input-group mt-3">
+                                        <span class="input-group-text"><i class="fas fa-icons"></i></span>
+                                        <input type="text" class="form-control" id="icon" name="icon"
+                                               th:value="${category.icon}"
+                                               placeholder="Or enter FontAwesome class manually: fas fa-couch"
+                                               onkeyup="updateIconPreview()">
+                                        <a href="https://fontawesome.com/icons" target="_blank" class="btn btn-outline-secondary">
+                                            <i class="fas fa-external-link-alt me-1"></i>Browse All
+                                        </a>
+                                    </div>
+                                    <small class="text-muted">Click an icon above, search, or enter FontAwesome class manually.</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="card mb-4 sticky-top" style="top: 20px;">
+                            <div class="card-header bg-success text-white">
+                                <h5 class="mb-0"><i class="fas fa-eye me-2"></i>Icon Preview</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="icon-preview mb-3">
+                                    <i id="iconPreview" th:class="${category.icon != null ? category.icon : 'fas fa-box'} + ' text-primary'"></i>
+                                </div>
+                                <p class="text-center text-muted small mb-2">Icon will appear like this</p>
+                                <p class="text-center">
+                                    <code id="iconCode" th:text="${category.icon != null ? category.icon : 'fas fa-box'}">fas fa-box</code>
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="card sticky-top" style="top: 300px;">
+                            <div class="card-header bg-warning">
+                                <h5 class="mb-0"><i class="fas fa-toggle-on me-2"></i>Status</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="form-check form-switch p-3 bg-light rounded">
+                                    <input class="form-check-input" type="checkbox" id="active"
+                                           name="active" th:checked="${category.active}" checked>
+                                    <label class="form-check-label fw-bold" for="active">
+                                        <i class="fas fa-check-circle text-success me-2"></i>Active
+                                    </label>
+                                    <small class="d-block text-muted">Show this category on the website</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="card mt-4">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <a th:href="@{/admin/categories}" class="btn btn-secondary btn-lg">
+                                <i class="fas fa-arrow-left me-2"></i>Cancel
+                            </a>
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-save me-2"></i>
+                                <span th:text="${category.id != null ? 'Update Category' : 'Save Category'}">Save Category</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // Icon preview update
+    function updateIconPreview() {
+        const iconInput = document.getElementById('icon');
+        const iconPreview = document.getElementById('iconPreview');
+        const iconCode = document.getElementById('iconCode');
+
+        const iconClass = iconInput.value || 'fas fa-box';
+        iconPreview.className = iconClass + ' text-primary';
+        iconCode.textContent = iconClass;
+
+        // Update selected state in picker
+        document.querySelectorAll('.icon-option').forEach(opt => {
+            opt.classList.remove('selected');
+            if (opt.dataset.icon === iconClass) {
+                opt.classList.add('selected');
+            }
+        });
+    }
+
+    // Icon picker click handler
+    document.querySelectorAll('.icon-option').forEach(option => {
+        option.addEventListener('click', function() {
+            const iconClass = this.dataset.icon;
+            document.getElementById('icon').value = iconClass;
+            updateIconPreview();
+        });
+    });
+
+    // Icon search functionality
+    document.getElementById('iconSearch').addEventListener('input', function(e) {
+        const searchTerm = e.target.value.toLowerCase();
+        const categories = document.querySelectorAll('.icon-category');
+
+        categories.forEach(category => {
+            const icons = category.querySelectorAll('.icon-option');
+            let hasVisibleIcon = false;
+
+            icons.forEach(icon => {
+                const iconName = icon.dataset.name.toLowerCase();
+                const iconText = icon.querySelector('span').textContent.toLowerCase();
+
+                if (searchTerm === '' || iconName.includes(searchTerm) || iconText.includes(searchTerm)) {
+                    icon.style.display = 'block';
+                    hasVisibleIcon = true;
+                } else {
+                    icon.style.display = 'none';
+                }
+            });
+
+            // Show/hide category based on visible icons
+            if (hasVisibleIcon || searchTerm === '') {
+                category.style.display = 'block';
+            } else {
+                category.style.display = 'none';
+            }
+        });
+    });
+
+    // Auto-generate name from display name
+    document.getElementById('displayName').addEventListener('input', function(e) {
+        const nameInput = document.getElementById('name');
+        if (!nameInput.value || nameInput.value === '') {
+            nameInput.value = e.target.value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+        }
+    });
+
+    // Initialize icon preview on page load
+    window.addEventListener('load', function() {
+        updateIconPreview();
+    });
+
+    // Form validation
+    (function() {
+        'use strict';
+        var forms = document.querySelectorAll('.needs-validation');
+        Array.prototype.slice.call(forms).forEach(function(form) {
+            form.addEventListener('submit', function(event) {
+                if (!form.checkValidity()) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                }
+                form.classList.add('was-validated');
+            }, false);
+        });
+    })();
+</script>
+</body>
+</html>

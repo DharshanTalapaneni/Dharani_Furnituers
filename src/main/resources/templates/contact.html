@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<div th:replace="~{layout/header :: header}"></div>
+
+<!-- Page Header -->
+<section class="page-header py-5 bg-light">
+    <div class="container">
+        <h1 class="display-5 fw-bold">Contact Us</h1>
+        <p class="lead">We'd love to hear from you</p>
+    </div>
+</section>
+
+<!-- Contact Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="row">
+            <!-- Contact Information -->
+            <div class="col-lg-4 mb-4">
+                <div class="contact-info-card p-4 bg-light rounded h-100">
+                    <h4 class="mb-4">Get in Touch</h4>
+
+                    <div class="contact-item mb-4">
+                        <div class="d-flex align-items-start">
+                            <i class="fas fa-map-marker-alt fa-2x text-primary me-3"></i>
+                            <div>
+                                <h6>Address</h6>
+                                <p class="text-muted mb-0">
+                                    Dharani Furnitures<br>
+                                    #748, Hoskerahalli Cross,<br>
+                                    80ft road, BSK 3rd stage,<br>
+                                    Bengaluru 560085
+                                </p>
+                                <a href="https://maps.app.goo.gl/ixuKDQwJHxszGjd38"
+                                   target="_blank"
+                                   class="btn btn-sm btn-outline-primary mt-2">
+                                    <i class="fas fa-directions me-1"></i> Get Directions
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="contact-item mb-4">
+                        <div class="d-flex align-items-start">
+                            <i class="fas fa-phone fa-2x text-primary me-3"></i>
+                            <div>
+                                <h6>Phone</h6>
+                                <p class="text-muted mb-0">
+                                    <a href="tel:+917204250556" class="text-decoration-none text-muted">
+                                        +91 7204250556
+                                    </a><br>
+                                    Mon-Sun, 10am-9pm
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="contact-item mb-4">
+                        <div class="d-flex align-items-start">
+                            <i class="fas fa-envelope fa-2x text-primary me-3"></i>
+                            <div>
+                                <h6>Email</h6>
+                                <p class="text-muted mb-0">
+                                    <a href="mailto:info@dharanifurniture.com" class="text-decoration-none text-muted">
+                                        info@dharanifurniture.com
+                                    </a>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="contact-item">
+                        <h6 class="mb-3">Follow Us</h6>
+                        <div class="social-links">
+                            <a href="#" class="btn btn-outline-primary btn-sm me-2">
+                                <i class="fab fa-facebook"></i>
+                            </a>
+                            <a href="#" class="btn btn-outline-primary btn-sm me-2">
+                                <i class="fab fa-instagram"></i>
+                            </a>
+                            <a href="https://wa.me/917204250556" target="_blank" class="btn btn-outline-primary btn-sm me-2">
+                                <i class="fab fa-whatsapp"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contact Form -->
+            <div class="col-lg-8">
+                <div class="contact-form-card p-4 bg-light rounded">
+                    <h4 class="mb-4">Send us a Message</h4>
+
+                    <div th:if="${success}" class="alert alert-success alert-dismissible fade show" role="alert">
+                        <i class="fas fa-check-circle me-2"></i>
+                        <span th:text="${success}">Your message has been sent successfully!</span>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+
+                    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                        <i class="fas fa-exclamation-circle me-2"></i>
+                        <span th:text="${error}">There was an error sending your message.</span>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+
+                    <form th:action="@{/contact}" method="post" id="contactForm" class="needs-validation" novalidate>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="firstName" class="form-label">First Name *</label>
+                                <input type="text" class="form-control" id="firstName" name="firstName" required>
+                                <div class="invalid-feedback">Please enter your first name.</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="lastName" class="form-label">Last Name *</label>
+                                <input type="text" class="form-control" id="lastName" name="lastName" required>
+                                <div class="invalid-feedback">Please enter your last name.</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="email" class="form-label">Email Address *</label>
+                                <input type="email" class="form-control" id="email" name="email" required>
+                                <div class="invalid-feedback">Please enter a valid email address.</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="phone" class="form-label">Phone Number *</label>
+                                <input type="tel" class="form-control" id="phone" name="phone"
+                                       pattern="[0-9]{10}" placeholder="10-digit mobile number" required>
+                                <div class="invalid-feedback">Please enter a valid 10-digit phone number.</div>
+                            </div>
+                            <div class="col-12">
+                                <label for="subject" class="form-label">Subject *</label>
+                                <select class="form-select" id="subject" name="subject" required>
+                                    <option value="">Choose a subject...</option>
+                                    <option value="general">General Inquiry</option>
+                                    <option value="product">Product Question</option>
+                                    <option value="order">Order Status</option>
+                                    <option value="delivery">Delivery Information</option>
+                                    <option value="return">Returns & Exchanges</option>
+                                    <option value="custom">Custom Order Request</option>
+                                    <option value="other">Other</option>
+                                </select>
+                                <div class="invalid-feedback">Please select a subject.</div>
+                            </div>
+                            <div class="col-12">
+                                <label for="message" class="form-label">Message *</label>
+                                <textarea class="form-control" id="message" name="message" rows="6" required></textarea>
+                                <div class="invalid-feedback">Please enter your message.</div>
+                            </div>
+                            <div class="col-12">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="newsletter" name="newsletter">
+                                    <label class="form-check-label" for="newsletter">
+                                        Subscribe to our newsletter for updates and special offers
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-primary btn-lg">
+                                    <i class="fas fa-paper-plane me-2"></i>Send Message
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Map Section with Highlighted Location -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <h3 class="text-center mb-4">Visit Our Showroom</h3>
+        <p class="text-center text-muted mb-4">
+            <i class="fas fa-store me-2"></i>
+            Find us at BSK 3rd Stage, Bengaluru - We're open Mon-Sun, 10am-9pm
+        </p>
+
+        <!-- Google Maps Embed with Custom Marker -->
+        <div class="map-container rounded overflow-hidden shadow-lg" style="height: 500px; position: relative;">
+            <iframe
+                    src="https://maps.google.com/maps?q=Dharani+Furnitures,+748,+Hoskerahalli+Cross,+80ft+road,+BSK+3rd+stage,+Bengaluru+560085&t=&z=15&ie=UTF8&iwloc=&output=embed"
+                    width="100%"
+                    height="100%"
+                    style="border:0;"
+                    allowfullscreen=""
+                    loading="lazy"
+                    referrerpolicy="no-referrer-when-downgrade">
+            </iframe>
+
+            <!-- Custom Overlay Badge -->
+            <div style="position: absolute; top: 20px; right: 20px; background: white; padding: 15px; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); z-index: 10;">
+                <div class="text-center">
+                    <i class="fas fa-map-marker-alt fa-2x text-danger mb-2"></i>
+                    <h6 class="mb-1" style="font-weight: 700;">Dharani Furnitures</h6>
+                    <small class="text-muted">BSK 3rd Stage</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-center mt-4">
+            <a href="https://maps.app.goo.gl/ixuKDQwJHxszGjd38"
+               target="_blank"
+               class="btn btn-primary btn-lg me-2">
+                <i class="fas fa-map-marker-alt me-2"></i>Open in Google Maps
+            </a>
+            <a href="tel:+917204250556" class="btn btn-success btn-lg">
+                <i class="fas fa-phone me-2"></i>Call Us Now
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- FAQ Section -->
+<section class="py-5">
+    <div class="container">
+        <h3 class="text-center mb-5">Frequently Asked Questions</h3>
+        <div class="row">
+            <div class="col-lg-8 mx-auto">
+                <div class="accordion" id="faqAccordion">
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#faq1">
+                                What are your delivery times?
+                            </button>
+                        </h2>
+                        <div id="faq1" class="accordion-collapse collapse show" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body">
+                                Standard delivery in Bengaluru typically takes 3-5 business days. For other locations, delivery time may vary from 5-10 business days depending on the distance.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq2">
+                                Do you offer assembly services?
+                            </button>
+                        </h2>
+                        <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body">
+                                Yes, we offer professional assembly services for all furniture pieces. Our expert team will assemble your furniture at your location.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq3">
+                                What is your return policy?
+                            </button>
+                        </h2>
+                        <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body">
+                                We offer a 7-day return policy on all items. Products must be in original condition with all packaging and accessories intact.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq4">
+                                Can I customize furniture pieces?
+                            </button>
+                        </h2>
+                        <div id="faq4" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body">
+                                Yes! We offer customization options for many products including size, color, and material. Please visit our showroom or contact us with your requirements.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq5">
+                                Do you provide warranty?
+                            </button>
+                        </h2>
+                        <div id="faq5" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body">
+                                Yes, all our furniture comes with a manufacturer's warranty. The warranty period varies by product - typically ranging from 1 to 5 years.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq6">
+                                Can I visit your showroom before ordering?
+                            </button>
+                        </h2>
+                        <div id="faq6" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body">
+                                Absolutely! We encourage you to visit our showroom at BSK 3rd Stage, Bengaluru. Our team will be happy to show you our collection and help you choose the perfect furniture for your home.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Additional Styling -->
+<style>
+    .map-container {
+        transition: all 0.3s ease;
+    }
+    .map-container:hover {
+        box-shadow: 0 8px 25px rgba(0,0,0,0.2) !important;
+    }
+    .contact-info-card, .contact-form-card {
+        transition: all 0.3s ease;
+    }
+    .contact-info-card:hover, .contact-form-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+    }
+</style>
+
+<div th:replace="~{layout/footer :: footer}"></div>
+
+<script>
+    // Form validation
+    (function() {
+        'use strict';
+        var forms = document.querySelectorAll('.needs-validation');
+        Array.prototype.slice.call(forms).forEach(function(form) {
+            form.addEventListener('submit', function(event) {
+                if (!form.checkValidity()) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                }
+                form.classList.add('was-validated');
+            }, false);
+        });
+    })();
+</script>
